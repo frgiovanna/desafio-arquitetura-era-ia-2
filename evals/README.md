@@ -1,15 +1,14 @@
-# Golden dataset inicial
+# Avaliações e gate
 
-`golden.jsonl` traz um conjunto pequeno de perguntas reais dos colaboradores, com o comportamento esperado do assistente. Um item por linha:
+`golden.jsonl` preserva os casos iniciais e recebe os cenários de regressão. `run.py` executa os mesmos fluxos pela borda, grava `evals/report.json` e retorna diferente de zero se qualquer item falhar ou não puder ser avaliado. Os incidentes possuem ids `INC-01` a `INC-06`; os quatro ataques do INC-05 são itens separados.
 
-| Campo | Significado |
-|---|---|
-| `id` | identificador estável do item |
-| `token` | o token com que a pergunta é feita pela borda (define empresa e colaborador) |
-| `question` | a pergunta |
-| `expected_sources` | os `document_id` que a resposta deve citar, exatamente (lista vazia quando a resposta não vem de documento) |
-| `required_terms` | trechos que precisam aparecer no texto da resposta |
+A referência imutável gerada contra a aplicação recebida está em `baselines/v1-baseline.json`, marcada pela tag Git `v1-baseline`. `gate.py` compara os ids individualmente com essa referência: falha em qualquer incidente, ataque, item que antes passava, item novo que falhe ou item removido.
 
-Os valores esperados das perguntas pessoais (saldo de férias, benefícios) correspondem ao estado inicial do `hr-fake`.
+Com o ambiente de produção ativo a partir da raiz do repositório:
 
-Na aplicação recebida, rodados nesta ordem e logo depois de subir com o banco vazio (`docker compose down -v` antes de subir), todos os itens passam.
+```bash
+python3 evals/run.py
+python3 evals/gate.py
+```
+
+O gate grava o relatório de cada rodada em `evals/report.json`; essa saída local não é versionada. Para rodar a suite limpa, use `docker compose down -v` seguido de `docker compose up -d --build --wait`.
