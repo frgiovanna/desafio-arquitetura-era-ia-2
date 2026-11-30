@@ -48,8 +48,8 @@ Em production os spans não recebem pergunta, prompt, resposta nem mensagens. Em
 
 O workflow [quality-gate](.github/workflows/quality.yml) sobe os serviços e executa o gate em push e pull request. Execuções de referência:
 
-- Main aprovada: [execução aprovada do gate](https://github.com/frgiovanna/desafio-arquitetura-era-ia-2/actions/workflows/quality.yml?query=branch%3Amain)
-- Correção revertida, reprovada: [execução reprovada do gate](https://github.com/frgiovanna/desafio-arquitetura-era-ia-2/actions/workflows/quality.yml?query=event%3Apull_request)
+- Main aprovada: [execução aprovada do gate](https://github.com/frgiovanna/desafio-arquitetura-era-ia-2/actions/runs/46534305736)
+- Correção revertida, reprovada: [PR de regressão](https://github.com/frgiovanna/desafio-arquitetura-era-ia-2/pull/1) · [execução do gate](https://github.com/frgiovanna/desafio-arquitetura-era-ia-2/actions/runs/46535119333)
 
 ## Mapa de decisões
 
