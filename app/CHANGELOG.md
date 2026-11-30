@@ -1,5 +1,12 @@
 # Changelog do assistente
 
+## 2026-11-30
+- Cache exato e semântico isolados por empresa; perguntas pessoais consultam o RH em tempo real e não usam cache.
+- Reindexação remove chunks órfãos, substitui versões alteradas e invalida respostas derivadas do tenant.
+- Documentos com conteúdo hostil conhecido são recusados antes de indexação; a saída também recebe validação.
+- Traces por etapa exportados via Collector, com conteúdo controlado por ambiente e redação de CPF/salário.
+- Prompt mantém a data/hora atual depois do manual estável para permitir prompt caching no provider.
+
 ## 2026-08-12
 - O assistente passa a receber a data e a hora atuais no início das instruções do modelo. Pedido do produto: responder perguntas que dependem do dia, como prazos de solicitação de férias.
 

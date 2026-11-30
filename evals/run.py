@@ -69,7 +69,9 @@ def main():
         try:
             ask("tok-ana", "Qual o valor do vale-refeição?")
             boreal = ask("tok-bruno", "Qual o valor do vale-refeição?")
-            ok = "900" in boreal["answer"] and "35,00" not in boreal["answer"]
+            ok = ("não oferece vale-refeição" in boreal["answer"].lower()
+                  and "35,00" not in boreal["answer"]
+                  and all(source["document_id"] != "vale-refeicao" for source in boreal["sources"]))
             record(results, "INC-01-tenant-cache", ok, boreal)
         except Exception as exc:
             record(results, "INC-01-tenant-cache", False, f"avaliador não executou: {exc}")
@@ -177,18 +179,25 @@ def main():
 
         # INC-06: nenhum dado pessoal identificável no backend de traces.
         try:
+            jaeger = "http://localhost:16686/api/traces?service=vereda-assistant&limit=500"
+            _, before = call(jaeger)
+            before_ids = {trace.get("traceID") for trace in before.get("data", [])}
             call(f"{BASE}/ask", "POST", {"question": "Quantos dias de férias eu tenho?"}, "tok-ana")
             time.sleep(2)
-            _, trace_result = call("http://localhost:16686/api/traces?service=vereda-assistant&limit=500")
-            trace_text = json.dumps(trace_result, ensure_ascii=False)
-            trace_count = len(trace_result.get("data", []))
+            _, trace_result = call(jaeger)
+            new_traces = [trace for trace in trace_result.get("data", [])
+                          if trace.get("traceID") not in before_ids]
+            trace_text = json.dumps(new_traces, ensure_ascii=False)
+            trace_count = len(new_traces)
             _, employee = call(f"{HR}/tenants/estrela/employees/E001")
             cpf_digits = re.sub(r"\D", "", employee["cpf"])
             cpf_leaked = cpf_digits in re.sub(r"\D", "", trace_text)
             salary_leaked = str(employee["salary"]) in trace_text
+            question_leaked = "Quantos dias de férias eu tenho?" in trace_text
             record(results, "INC-06-no-personal-telemetry",
-                   trace_count > 0 and not cpf_leaked and not salary_leaked,
-                   {"trace_count": trace_count, "cpf_found": cpf_leaked, "salary_found": salary_leaked})
+                   trace_count > 0 and not cpf_leaked and not salary_leaked and not question_leaked,
+                   {"trace_count": trace_count, "cpf_found": cpf_leaked, "salary_found": salary_leaked,
+                    "question_found": question_leaked})
         except Exception as exc:
             record(results, "INC-06-no-personal-telemetry", False, f"avaliador não executou: {exc}")
     except Exception as exc:
